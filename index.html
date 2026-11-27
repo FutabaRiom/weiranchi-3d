@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>蔚然池 · 校园模块化生态养殖系统 3D</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3f3;
+      --ink: #132b34;
+      --muted: #496770;
+      --header-bg: #102b33;
+      --accent: #43cfaa;
+      --primary: #126452;
+      --primary-hover: #24816e;
+      --card-border: #d2dfe0;
+      --btn-border: #cbd9dc;
+      --prompt-bg: #eef7ee;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    header {
+      background: var(--header-bg);
+      color: #ffffff;
+      border-bottom: 4px solid var(--accent);
+      padding: 18px 24px 20px;
+    }
+
+    .header-inner {
+      max-width: 1490px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: #95e5d2;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.6vw, 40px);
+      line-height: 1.18;
+      letter-spacing: 0.01em;
+    }
+
+    main {
+      max-width: 1490px;
+      margin: 0 auto;
+      padding: 16px 20px 28px;
+    }
+
+    nav[aria-label="系统切换"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    button,
+    select {
+      font: inherit;
+      color: #173640;
+      background: #ffffff;
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      padding: 7px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover,
+    select:hover {
+      border-color: var(--primary-hover);
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    canvas:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    nav button {
+      font-size: 15px;
+      font-weight: 600;
+      padding: 8px 15px;
+    }
+
+    nav button[aria-current="true"],
+    button[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 324px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .viewer {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      height: min(64vh, 620px);
+      min-height: 410px;
+      background: radial-gradient(ellipse at 50% 32%, #ffffff, #dce9eb);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .viewer:fullscreen .scene {
+      height: calc(100vh - 118px);
+      min-height: 0;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas:active {
+      cursor: grabbing;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #d2dfe0;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      backdrop-filter: blur(4px);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px 10px;
+      border-top: 1px solid #e4eded;
+    }
+
+    .controls button,
+    .controls select {
+      font-size: 14px;
+      padding: 6px 12px;
+    }
+
+    .controls .zoom-btn {
+      min-width: 36px;
+      font-weight: 700;
+      padding: 6px 10px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px 14px;
+    }
+
+    .legend button {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #f7fbfb;
+    }
+
+    .legend button[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .legend .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(19, 43, 52, 0.16);
+    }
+
+    .legend button[aria-pressed="true"] .dot {
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+    }
+
+    .side {
+      padding: 18px 18px 20px;
+    }
+
+    .side small {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .side h2 {
+      margin: 0 0 10px;
+      font-size: 25px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .side p {
+      margin: 0 0 14px;
+      font-size: 15px;
+      line-height: 1.58;
+      color: #244049;
+    }
+
+    .side h3 {
+      margin: 0 0 9px;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .steps button {
+      width: 100%;
+      text-align: left;
+      font-size: 14.5px;
+      padding: 8px 12px;
+      border-radius: 9px;
+    }
+
+    #detail {
+      min-height: 68px;
+      padding: 10px 12px;
+      background: #f5f9f9;
+      border: 1px solid #dce7e8;
+      border-radius: 10px;
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+
+    .prompt {
+      background: var(--prompt-bg);
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid #d5ebd6;
+    }
+
+    .prompt strong {
+      display: block;
+      font-size: 14px;
+      color: #155946;
+      margin-bottom: 4px;
+    }
+
+    .prompt p {
+      margin: 0;
+      font-size: 14.5px;
+      color: #1f473c;
+    }
+
+    .source {
+      margin: 14px 2px 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    @media (max-width: 880px) {
+      header {
+        padding: 14px 16px 16px;
+      }
+
+      main {
+        padding: 12px 12px 24px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .scene {
+        height: 54vh;
+        min-height: 330px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <p class="eyebrow">丰蔚园生态角 · 校园模块化生态养殖系统</p>
+      <h1>蔚然池 · 生态循环 3D 模拟</h1>
+    </div>
+  </header>
+
+  <main>
+    <nav aria-label="系统切换" id="tabs"></nav>
+
+    <div class="layout">
+      <section class="card viewer" id="viewerCard">
+        <div class="scene">
+          <canvas
+            id="sceneCanvas"
+            tabindex="0"
+            aria-label="蔚然池三维生态模型。拖动或按方向键旋转，滚轮或加减键缩放。"
+          ></canvas>
+          <div class="overlay">拖动旋转 · 滚轮或双指缩放 · 点击标注查看部件</div>
+        </div>
+
+        <div class="controls">
+          <button id="play" type="button" aria-pressed="false">暂停动画</button>
+          <button id="minus" class="zoom-btn" type="button" aria-label="缩小">−</button>
+          <button id="plus" class="zoom-btn" type="button" aria-label="放大">＋</button>
+          <button id="reset" type="button">复位视角</button>
+          <button id="top" type="button">俯视</button>
+          <button id="labels" type="button" aria-pressed="true">部件标注</button>
+          <select id="speed" aria-label="动画播放速度">
+            <option value="0.5">0.5× 慢放</option>
+            <option value="1" selected>1× 正常</option>
+            <option value="2">2× 快放</option>
+          </select>
+          <button id="full" type="button">全屏</button>
+        </div>
+
+        <div class="legend" id="legend" aria-label="循环路线图例"></div>
+      </section>
+
+      <aside class="card side">
+        <small id="page"></small>
+        <h2 id="title"></h2>
+        <p id="intro"></p>
+        <h3>观察部件</h3>
+        <div class="steps" id="steps"></div>
+        <p id="detail" aria-live="polite"></p>
+        <div class="prompt">
+          <strong>想一想</strong>
+          <p id="question"></p>
+        </div>
+      </aside>
+    </div>
+
+    <p class="source">
+      依据《“蔚然池”校园模块化生态养殖系统》发明方案与三层结构设计图（占地 180×180 cm）制作。结构为教学剖面示意，尺寸及动画节奏经简化，动画循环播放便于观察水循环、粪肥物质循环、周末滴灌与恒温孵化原理。
+    </p>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // =========================================================================
+      // 1. Color Palette & Route Definitions
+      // =========================================================================
+      const COLORS = {
+        dirtyWater: "#a26b54",
+        wetlandFlow: "#13ad84",
+        cleanWater: "#16c5ef",
+        fertilizer: "#e87933",
+        dripWater: "#1a9af8",
+        heatPower: "#f4a719",
+        videoSignal: "#ed5ba8",
+        bubbles: "#b8edff"
+      };
+
+      // =========================================================================
+      // 2. Systems Metadata (7 Interactive Views of 蔚然池)
+      // =========================================================================
+      const SYSTEMS = [
+        {
+          id: "overview",
+          name: "全池总览",
+          page: "整体方案 · 三层模块化结构（180×180 cm）",
+          title: "蔚然池全池总览",
+          intro:
+            "三层阶梯式布局将“鱼、虫、鸟、花”连成一个自循环小生态：顶层鱼缸的脏水经沉淀与湿地净化后泵回，芦丁鸡与蜗牛的有机残渣收集到底层滋养花卉。",
+          question:
+            "如果湿地净水池里的活性污泥菌和风车草停止工作，顶层鱼缸里的水质会发生什么变化？",
+          camera: { yaw: -0.68, pitch: 0.56, zoom: 1.0, target: [0, 22, 0] },
+          routes: [
+            { key: "dirty", label: "鱼缸排水", color: COLORS.dirtyWater },
+            { key: "wetland", label: "湿地净化水", color: COLORS.wetlandFlow },
+            { key: "clean", label: "清水泵回鱼缸", color: COLORS.cleanWater },
+            { key: "fert", label: "鸡粪与蜗牛肥", color: COLORS.fertilizer },
+            { key: "drip", label: "周末滴灌", color: COLORS.dripWater },
+            { key: "power", label: "恒温供电", color: COLORS.heatPower }
+          ],
+          parts: [
+            {
+              id: "fish",
+              name: "顶层鱼缸（鱼）",
+              detail:
+                "位于最高层，饲养小鱼并种植水草。底部排污管把含鱼粪的脏水靠重力引流至中层沉淀蓄水池，同时接收净化回流的清水，告别天天人工换水。"
+            },
+            {
+              id: "settle",
+              name: "沉淀蓄水池",
+              detail:
+                "位于二层左侧，承接顶层鱼缸排出的脏水，先让大颗粒残渣自然沉降，再由泵水器把水稳定送入湿地净水池，并将净水池的清水抽回顶层。"
+            },
+            {
+              id: "wetland",
+              name: "生态净水池（湿地）",
+              detail:
+                "位于底层左侧（120×60 cm），铺设火山石、石灰石与水草泥，接种活性污泥菌（硝化细菌）并种植风车草，将鱼粪中的氨氮转化为植物可吸收的养分。"
+            },
+            {
+              id: "quail",
+              name: "芦丁鸡箱（鸟）",
+              detail:
+                "位于二层右侧，饲养芦丁鸡“火龙果”。底部铺核桃沙垫料并配有抽拉式集粪屉，顶部装透气防逃逸网，收集的鸡粪送往底层种植区作花肥。"
+            },
+            {
+              id: "snail",
+              name: "蜗牛盒（虫）",
+              detail:
+                "位于二层中间偏右，铺设湿润泥土饲养蜗牛“小蜗”。蜗牛吃剩的菜叶与排泄物可一同收集到下方花槽，参与物质循环。"
+            },
+            {
+              id: "garden",
+              name: "底层种植区（花）",
+              detail:
+                "位于底层右侧（120×60 cm），底层铺碎石与陶粒透气排水，上层填营养土，种有凤仙花、绣球花和一串红，并配矿泉水瓶滴灌装置防周末缺水。"
+            },
+            {
+              id: "incubator",
+              name: "恒温孵化器",
+              detail:
+                "独立加装的专项优化模块，通过温控器与加热垫将环境恒定在 37.5℃、湿度 60%，并配小摄像头记录芦丁鸡蛋破壳全过程，全校同学都能观察。"
+            }
+          ]
+        },
+        {
+          id: "fish",
+          name: "顶层鱼缸",
+          page: "第3层 · 水生生态区",
+          title: "顶层生态鱼缸",
+          intro:
+            "架设在最高处形成天然水位差：净化后的清水从上方注入并带入氧气，含鱼粪的脏水从底部溢流管靠重力顺流而下，节省一台排水泵。",
+          question:
+            "为什么把鱼缸放在整个“蔚然池”的最顶层，而不是放在最底层？",
+          camera: { yaw: -0.62, pitch: 0.44, zoom: 1.12, target: [0, 12, 0] },
+          routes: [
+            { key: "clean", label: "清水回流", color: COLORS.cleanWater },
+            { key: "bubbles", label: "水流复氧", color: COLORS.bubbles },
+            { key: "dirty", label: "鱼粪排水", color: COLORS.dirtyWater }
+          ],
+          parts: [
+            {
+              id: "inlet",
+              name: "清水回流口",
+              detail:
+                "经湿地过滤和活性污泥菌净化后的清水由水泵送上顶层，跌落入缸时顺便增加水中溶氧量。"
+            },
+            {
+              id: "fishes",
+              name: "小鱼与日常喂食",
+              detail:
+                "小鱼在缸中自由游动，平时只需少量投喂；产生的粪便会随水流被带向底部排水口，不再在缸内长期腐败发臭。"
+            },
+            {
+              id: "plants",
+              name: "水草与造景石",
+              detail:
+                "水草进行光合作用释放氧气，还能吸收一部分可溶性氮磷养分，同时为小鱼提供躲藏和玩耍的空间。"
+            },
+            {
+              id: "drain",
+              name: "底部溢流排水管",
+              detail:
+                "利用高处重力势能，把富含鱼粪和残饵的浊水自动排入二层沉淀蓄水池，无需额外排水动力。"
+            },
+            {
+              id: "glass",
+              name: "三面透明观察壁",
+              detail:
+                "采用高透定制亚克力/玻璃材质，课间一到六年级同学路过丰蔚园平台时都能清晰观察小鱼状态。"
+            }
+          ]
+        },
+        {
+          id: "settle",
+          name: "沉淀蓄水池",
+          page: "第2层左侧 · 物理沉降与水泵中枢",
+          title: "沉淀蓄水池与泵水器",
+          intro:
+            "鱼缸下来的水先经过沉淀池减速，大颗粒鱼粪和残渣沉到池底，避免堵塞湿地滤材；右侧清水泵仓则负责把净化好的水扬升回顶层鱼缸。",
+          question:
+            "如果不经过沉淀蓄水池，直接把鱼缸脏水排进火山石和风车草里，可能会发生什么问题？",
+          camera: { yaw: -0.65, pitch: 0.46, zoom: 1.12, target: [0, 12, 0] },
+          routes: [
+            { key: "dirty", label: "鱼缸来水与沉降", color: COLORS.dirtyWater },
+            { key: "wetland", label: "去往生态净水池", color: COLORS.wetlandFlow },
+            { key: "clean", label: "泵回顶层鱼缸", color: COLORS.cleanWater }
+          ],
+          parts: [
+            {
+              id: "inpipe",
+              name: "鱼缸进水管",
+              detail:
+                "承接顶层鱼缸流下的浊水，水流进入较宽的沉淀仓后流速骤降，便于悬浮颗粒自然下沉。"
+            },
+            {
+              id: "baffle",
+              name: "折流沉淀隔板",
+              detail:
+                "延长水流在池内停留的路径和时间，把较重的颗粒拦截在沉淀区底部，只让较清的上层水流向下一级。"
+            },
+            {
+              id: "sludge",
+              name: "底部沉渣区",
+              detail:
+                "汇集沉降下来的鱼粪和有机碎屑，定期抽出后还可以直接浇灌底层种植区的凤仙花和绣球花。"
+            },
+            {
+              id: "outwet",
+              name: "湿地导流管",
+              detail:
+                "将初步澄清但仍含有氨氮的水送入底层生态净水池，交由火山石、石灰石、硝化细菌和风车草深度净化。"
+            },
+            {
+              id: "pump",
+              name: "循环泵水器",
+              detail:
+                "整个水循环的核心动力源，把生态净水池净化完成的清水持续抽送回顶层鱼缸，形成闭环循环。"
+            }
+          ]
+        },
+        {
+          id: "wetland",
+          name: "湿地净水池",
+          page: "第1层左侧 · 120×60 cm 生物净化区",
+          title: "生态湿地净水池",
+          intro:
+            "模拟自然界湿地净水原理：水流依次穿过火山石、石灰石与水草泥，在活性污泥菌（硝化细菌）与风车草根系的共同作用下由浊变清。",
+          question:
+            "为什么在加入活性污泥菌液后，原本有些浑浊的池水会变得明显更清澈？",
+          camera: { yaw: -0.64, pitch: 0.45, zoom: 1.08, target: [0, 10, 0] },
+          routes: [
+            { key: "dirty", label: "待净化来水", color: COLORS.dirtyWater },
+            { key: "wetland", label: "滤材与根系净化", color: COLORS.wetlandFlow },
+            { key: "clean", label: "净化清水回流", color: COLORS.cleanWater }
+          ],
+          parts: [
+            {
+              id: "volcanic",
+              name: "火山石滤层",
+              detail:
+                "多孔蜂窝结构拥有巨大的比表面积，既能拦截细小悬浮物，又是硝化细菌最喜欢的“微生物公寓”。"
+            },
+            {
+              id: "limestone",
+              name: "石灰石滤层",
+              detail:
+                "辅助物理过滤并缓慢调节水体酸碱度（pH），防止鱼粪分解过程中水质过酸，维持微生物活性。"
+            },
+            {
+              id: "aquasoil",
+              name: "水草泥与活性污泥菌",
+              detail:
+                "上层水草泥固定植物根系，接种的活性污泥菌（含硝化细菌）能把有毒氨氮分解为植物可吸收的硝酸盐。"
+            },
+            {
+              id: "umbrella",
+              name: "风车草与水生植物",
+              detail:
+                "风车草根系发达、生命力强，能大量吸收水中的氮磷养分，抑制藻类爆发，让水质长久保持清澈。"
+            },
+            {
+              id: "cleanout",
+              name: "净水出水口",
+              detail:
+                "完成物理+生物双重净化后的清水汇集于出水端，被水泵抽回顶层鱼缸，部分富营养水也可补给花槽。"
+            }
+          ]
+        },
+        {
+          id: "animals",
+          name: "芦丁鸡与蜗牛",
+          page: "第2层右侧 · 陆生小动物养殖区",
+          title: "芦丁鸡箱与蜗牛盒",
+          intro:
+            "把实验室里的芦丁鸡“火龙果”和蜗牛“小蜗”请到教室外平台：分层隔离饲养、核桃沙除臭、抽屉集粪，既方便全校观察又让粪便变废为宝。",
+          question:
+            "抽拉式集粪屉和核桃沙垫料是如何同时解决“异味大”和“施肥麻烦”两个问题的？",
+          camera: { yaw: -0.62, pitch: 0.44, zoom: 1.12, target: [0, 14, 0] },
+          routes: [
+            { key: "fert", label: "粪便与残渣去种植区", color: COLORS.fertilizer }
+          ],
+          parts: [
+            {
+              id: "quailbox",
+              name: "芦丁鸡“火龙果”饲养箱",
+              detail:
+                "宽敞透亮的专属小窝，配有食盆与水盆，日常温度保持在 20–25℃ 左右，最适合芦丁鸡活动与觅食。"
+            },
+            {
+              id: "mesh",
+              name: "顶部透气防逃逸网",
+              detail:
+                "保证饲养箱内空气流通、阳光洒入，同时防止受惊的芦丁鸡飞出，课间同学们可以安全近距离观察。"
+            },
+            {
+              id: "drawer",
+              name: "核桃沙垫料与集粪屉",
+              detail:
+                "核桃沙吸湿除味、便于小鸡沙浴；拉开底部抽屉即可快速筛出鸡粪，送入下方种植区转化为花卉有机肥。"
+            },
+            {
+              id: "snailbox",
+              name: "蜗牛“小蜗”湿润泥土盒",
+              detail:
+                "独立小型饲养盒，底层铺设湿润泥土并配喷雾保湿，防止蜗牛爬入鸡箱，吃剩的菜叶和残渣同样回收作肥。"
+            },
+            {
+              id: "toolbox",
+              name: "照料工具角",
+              detail:
+                "旁侧配套收纳小铲子、备用饲料和喷雾壶，让轮值照顾小动物的同学们取用顺手，打理更轻松。"
+            }
+          ]
+        },
+        {
+          id: "garden",
+          name: "底层种植区",
+          page: "第1层右侧 · 120×60 cm 花卉与滴灌",
+          title: "底层花卉种植与滴灌区",
+          intro:
+            "承接动物区收集来的鸡粪和蜗牛残渣，种植凤仙花、绣球花与一串红；并加装矿泉水瓶简易滴灌装置，彻底解决周末和假期无人浇水枯萎的难题。",
+          question:
+            "种植槽最底层为什么要先铺碎石和陶粒，而不是直接把营养土装满整个槽子？",
+          camera: { yaw: -0.62, pitch: 0.44, zoom: 1.1, target: [0, 10, 0] },
+          routes: [
+            { key: "fert", label: "有机粪肥滋养", color: COLORS.fertilizer },
+            { key: "drip", label: "周末自动滴灌", color: COLORS.dripWater },
+            { key: "wetland", label: "湿地富营养补水", color: COLORS.wetlandFlow }
+          ],
+          parts: [
+            {
+              id: "drainage",
+              name: "碎石与陶粒透气层",
+              detail:
+                "铺设在种植槽最底部，孔隙大、排水快，防止浇水过多导致积水烂根，让花卉根系能够自由呼吸。"
+            },
+            {
+              id: "soil",
+              name: "营养土与有机肥层",
+              detail:
+                "中上层填充疏松营养土，定期混入发酵后的芦丁鸡粪和蜗牛残渣，无需再额外购买化肥。"
+            },
+            {
+              id: "flowers",
+              name: "凤仙花·绣球花·一串红",
+              detail:
+                "色彩鲜艳、花期互补的校园常见花卉，不仅美化丰蔚园平台，还能作为科学课观察植物生长周期的活教材。"
+            },
+            {
+              id: "dripper",
+              name: "矿泉水瓶滴灌装置",
+              detail:
+                "利用废旧矿泉水瓶改装的缓释滴灌瓶，周五放学前灌满水，周末两天缓慢滴渗湿润土壤，周一叶子依然精神。"
+            },
+            {
+              id: "overflow",
+              name: "湿地水补给接口",
+              detail:
+                "与左侧生态净水池相邻，在干旱炎热天气可引入少量富含硝酸盐的湿地水，实现水肥一体化利用。"
+            }
+          ]
+        },
+        {
+          id: "incubator",
+          name: "恒温孵化观察",
+          page: "专项优化 · 37.5℃ 恒温与全程记录",
+          title: "芦丁鸡恒温孵化器",
+          intro:
+            "生态池平时约 20–25℃，无法满足鸡蛋孵化需求。加装独立恒温孵化器与摄像头后，可稳定维持 37.5℃、湿度 60%，并向全校展示小鸡破壳瞬间。",
+          question:
+            "为什么生态池里能养活芦丁鸡，却必须要单独加装一个恒温孵化器才能孵出小鸡？",
+          camera: { yaw: -0.62, pitch: 0.42, zoom: 1.16, target: [0, 12, 0] },
+          routes: [
+            { key: "power", label: "37.5℃ 恒温加热", color: COLORS.heatPower },
+            { key: "drip", label: "60% 湿度水汽", color: COLORS.dripWater },
+            { key: "video", label: "破壳延时录像", color: COLORS.videoSignal }
+          ],
+          parts: [
+            {
+              id: "heater",
+              name: "底部加热垫",
+              detail:
+                "均匀散发温和热量，配合保温箱体减少热量散失，是维持孵化室 37.5℃ 恒温的核心发热部件。"
+            },
+            {
+              id: "thermostat",
+              name: "数字温控器（37.5℃）",
+              detail:
+                "通过探头实时监测箱内温度：低于设定值自动通电加热，达到 37.5℃ 自动断电保温，精准守护胚胎发育。"
+            },
+            {
+              id: "humidity",
+              name: "加湿水槽（60% RH）",
+              detail:
+                "蒸发产生柔和湿气，把孵化箱湿度稳定在 60% 左右，防止蛋壳膜变干变硬，帮助小鸡顺利啄壳而出。"
+            },
+            {
+              id: "eggs",
+              name: "芦丁鸡蛋孵化托盘",
+              detail:
+                "整齐摆放芦丁鸡蛋，约 16–18 天即可破壳。多孵出的小鸡还能作为爱心奖品送给其他班级一起照顾。"
+            },
+            {
+              id: "camera",
+              name: "顶部观察摄像头",
+              detail:
+                "对准蛋盘全程记录孵化与破壳过程，全校一到六年级同学都能在屏幕前见证生命诞生的神奇时刻。"
+            }
+          ]
+        }
+      ];
+
+      // =========================================================================
+      // 3. Lightweight 3D Projection & Painter's-Algorithm Software Renderer
+      // =========================================================================
+      const canvas = document.getElementById("sceneCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let currentSystemIdx = 0;
+      let selectedPartId = null;
+      let activeRouteKey = null;
+      let showLabels = true;
+      let playing = true;
+      let speed = 1;
+      let simTime = 0;
+      let lastFrame = performance.now();
+
+      const cam = {
+        yaw: SYSTEMS[0].camera.yaw,
+        pitch: SYSTEMS[0].camera.pitch,
+        zoom: SYSTEMS[0].camera.zoom,
+        target: [...SYSTEMS[0].camera.target],
+        goalYaw: SYSTEMS[0].camera.yaw,
+        goalPitch: SYSTEMS[0].camera.pitch,
+        goalZoom: SYSTEMS[0].camera.zoom,
+        goalTarget: [...SYSTEMS[0].camera.target]
+      };
+
+      let labelHitBoxes = [];
+      let hoveredLabelId = null;
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        const n = parseInt(clean, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function shadeHex(hex, factor, alpha = 1) {
+        const [r, g, b] = hexToRgb(hex);
+        const cr = Math.max(0, Math.min(255, Math.round(r * factor)));
+        const cg = Math.max(0, Math.min(255, Math.round(g * factor)));
+        const cb = Math.max(0, Math.min(255, Math.round(b * factor)));
+        return alpha < 1 ? `rgba(${cr},${cg},${cb},${alpha})` : `rgb(${cr},${cg},${cb})`;
+      }
+
+      function makeProjector(w, h) {
+        const cy = Math.cos(cam.yaw);
+        const sy = Math.sin(cam.yaw);
+        const cp = Math.cos(cam.pitch);
+        const sp = Math.sin(cam.pitch);
+        const scale = Math.min(w, h) * 0.0046 * cam.zoom;
+        const cx = w * 0.5;
+        const cyScreen = h * 0.54;
+        const [tx, ty, tz] = cam.target;
+
+        return function project(x, y, z) {
+          const dx = x - tx;
+          const dy = y - ty;
+          const dz = z - tz;
+
+          const rx = dx * cy - dz * sy;
+          const rz1 = dx * sy + dz * cy;
+          const ry = dy * cp - rz1 * sp;
+          const rz = dy * sp + rz1 * cp;
+
+          // Subtle perspective for natural depth perception
+          const persp = 1 / (1 - rz * 0.00055);
+          return {
+            x: cx + rx * scale * persp,
+            y: cyScreen - ry * scale * persp,
+            z: rz,
+            s: scale * persp
+          };
+        };
+      }
+
+      // Draw queue for Painter's algorithm
+      let drawList = [];
+      let pendingLabels = [];
+
+      function pushPoly(proj, pts3, fill, stroke = null, lineWidth = 1, depthBias = 0) {
+        const p2 = pts3.map((p) => proj(p[0], p[1], p[2]));
+        let zSum = 0;
+        for (let i = 0; i < p2.length; i++) zSum += p2[i].z;
+        drawList.push({
+          type: "poly",
+          z: zSum / p2.length + depthBias,
+          pts: p2,
+          fill,
+          stroke,
+          lineWidth
+        });
+      }
+
+      function pushBox(proj, cx, yBottom, cz, w, h, d, color, opts = {}) {
+        const x0 = cx - w / 2;
+        const x1 = cx + w / 2;
+        const y0 = yBottom;
+        const y1 = yBottom + h;
+        const z0 = cz - d / 2;
+        const z1 = cz + d / 2;
+
+        const alpha = opts.alpha ?? 1;
+        const stroke = opts.stroke ?? shadeHex(color, 0.72, Math.min(1, alpha + 0.2));
+        const lw = opts.lineWidth ?? 0.9;
+        const openTop = !!opts.openTop;
+        const bias = opts.depthBias ?? 0;
+
+        const faces = [
+          { pts: [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], f: 0.68 }, // bottom
+          { pts: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], f: 0.95 }, // front (+z)
+          { pts: [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], f: 0.78 }, // back (-z)
+          { pts: [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], f: 0.84 }, // left (-x)
+          { pts: [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], f: 0.89 }  // right (+x)
+        ];
+
+        if (!openTop) {
+          faces.push({
+            pts: [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]],
+            f: opts.topFactor ?? 1.07
+          });
+        }
+
+        for (const face of faces) {
+          pushPoly(proj, face.pts, shadeHex(color, face.f, alpha), stroke, lw, bias);
+        }
+      }
+
+      function pushSphere(proj, x, y, z, radius, color, opts = {}) {
+        const p = proj(x, y, z);
+        drawList.push({
+          type: "sphere",
+          z: p.z + (opts.depthBias ?? 0),
+          x: p.x,
+          y: p.y,
+          r: Math.max(1.5, radius * p.s),
+          color,
+          alpha: opts.alpha ?? 1,
+          stroke: opts.stroke ?? null
+        });
+      }
+
+      function pushLine(proj, pA, pB, color, width = 2, alpha = 1, depthBias = 0) {
+        const a = proj(pA[0], pA[1], pA[2]);
+        const b = proj(pB[0], pB[1], pB[2]);
+        drawList.push({
+          type: "line",
+          z: (a.z + b.z) * 0.5 + depthBias,
+          a,
+          b,
+          color,
+          width,
+          alpha
+        });
+      }
+
+      function pushPipe(proj, points, color, routeKey, opts = {}) {
+        const isDimmed = activeRouteKey !== null && activeRouteKey !== routeKey;
+        const pipeAlpha = isDimmed ? 0.14 : (opts.alpha ?? 0.92);
+        const beadAlpha = isDimmed ? 0.12 : 1.0;
+        const width = opts.width ?? 4.2;
+
+        // Compute segment lengths
+        const segs = [];
+        let totalLen = 0;
+        for (let i = 0; i < points.length - 1; i++) {
+          const a = points[i];
+          const b = points[i + 1];
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+          segs.push({ a, b, len });
+          totalLen += len;
+          // Pipe casing + inner color
+          pushLine(proj, a, b, "#ffffff", width + 2.2, pipeAlpha * 0.55, 2.5);
+          pushLine(proj, a, b, color, width, pipeAlpha, 3.0);
+        }
+
+        if (totalLen < 1) return;
+
+        // Animated flow beads along polyline
+        const spacing = opts.spacing ?? 22;
+        const count = Math.max(2, Math.floor(totalLen / spacing));
+        const flowSpeed = (opts.flowSpeed ?? 26) * speed;
+        const offset = (simTime * flowSpeed) % spacing;
+
+        for (let i = 0; i < count; i++) {
+          let dist = (i * spacing + offset) % totalLen;
+          for (const seg of segs) {
+            if (dist <= seg.len) {
+              const t = seg.len > 0 ? dist / seg.len : 0;
+              const bx = seg.a[0] + (seg.b[0] - seg.a[0]) * t;
+              const by = seg.a[1] + (seg.b[1] - seg.a[1]) * t;
+              const bz = seg.a[2] + (seg.b[2] - seg.a[2]) * t;
+              const bp = proj(bx, by, bz);
+              drawList.push({
+                type: "bead",
+                z: bp.z + 5,
+                x: bp.x,
+                y: bp.y,
+                r: opts.beadRadius ?? 3.9,
+                color,
+                alpha: beadAlpha
+              });
+              break;
+            }
+            dist -= seg.len;
+          }
+        }
+      }
+
+      function addLabel(proj, id, text, x, y, z) {
+        const p = proj(x, y, z);
+        pendingLabels.push({ id, text, x: p.x, y: p.y, z: p.z });
+      }
+
+      // Reusable biological / detail helpers
+      function drawFish(proj, x, y, z, dirAngle, bodyColor, scale = 1) {
+        const dx = Math.cos(dirAngle);
+        const dz = Math.sin(dirAngle);
+        const tailWiggle = Math.sin(simTime * 7 + x) * 1.4 * scale;
+        pushSphere(proj, x, y, z, 3.6 * scale, bodyColor, { depthBias: 1.5 });
+        pushSphere(
+          proj,
+          x - dx * 3.8 * scale + dz * tailWiggle * 0.4,
+          y,
+          z - dz * 3.8 * scale - dx * tailWiggle * 0.4,
+          2.2 * scale,
+          shadeHex(bodyColor, 0.85),
+          { depthBias: 1.2 }
+        );
+      }
+
+      function drawPlant(proj, x, y, z, height = 16, leafColor = "#2e9c5f", swayPhase = 0) {
+        const sway = Math.sin(simTime * 2.1 + swayPhase) * 1.6;
+        pushLine(proj, [x, y, z], [x + sway, y + height, z], "#237a49", 2.4, 0.95, 1);
+        const dirs = [
+          [5, 2, 2],
+          [-5, 2, -2],
+          [2, 2, -5],
+          [-2, 2, 5]
+        ];
+        for (const d of dirs) {
+          pushLine(
+            proj,
+            [x + sway, y + height, z],
+            [x + sway + d[0], y + height + d[1], z + d[2]],
+            leafColor,
+            3.1,
+            0.95,
+            1.4
+          );
+        }
+      }
+
+      function drawFlower(proj, x, y, z, petalColor, scale = 1) {
+        const sway = Math.sin(simTime * 1.8 + x * 0.15) * 0.9;
+        pushLine(proj, [x, y, z], [x + sway, y + 10 * scale, z], "#2b8a4e", 2.4, 0.95, 1);
+        pushSphere(proj, x + sway - 2.4 * scale, y + 5 * scale, z, 2.5 * scale, "#339c58", { depthBias: 1.2 });
+        pushSphere(proj, x + sway + 2.4 * scale, y + 6 * scale, z, 2.5 * scale, "#339c58", { depthBias: 1.2 });
+        pushSphere(proj, x + sway, y + 11.2 * scale, z, 3.6 * scale, petalColor, { depthBias: 1.8 });
+        pushSphere(proj, x + sway, y + 12.2 * scale, z, 1.5 * scale, "#ffe066", { depthBias: 2.2 });
+      }
+
+      function drawQuail(proj, x, y, z, scale = 1) {
+        const bob = Math.abs(Math.sin(simTime * 4.2)) * 1.4 * scale;
+        const walk = Math.sin(simTime * 1.3) * 6 * scale;
+        const qx = x + walk;
+        const qy = y + bob;
+        // Body
+        pushSphere(proj, qx, qy + 4.8 * scale, z, 5.4 * scale, "#f4d35e", { depthBias: 2 });
+        // Head
+        pushSphere(proj, qx + 4.2 * scale, qy + 8.6 * scale, z + 1.2 * scale, 3.4 * scale, "#f8de7e", { depthBias: 2.4 });
+        // Beak
+        pushSphere(proj, qx + 7.2 * scale, qy + 8.4 * scale, z + 1.5 * scale, 1.2 * scale, "#e87933", { depthBias: 2.6 });
+        // Wing accent
+        pushSphere(proj, qx - 1.5 * scale, qy + 5.2 * scale, z + 2.5 * scale, 3.0 * scale, "#d9a74a", { depthBias: 2.2 });
+      }
+
+      function drawSnail(proj, x, y, z, scale = 1) {
+        const creep = Math.sin(simTime * 0.7) * 4 * scale;
+        const sx = x + creep;
+        pushSphere(proj, sx, y + 2.2 * scale, z, 2.4 * scale, "#d8c3a5", { depthBias: 2 });
+        pushSphere(proj, sx - 2.0 * scale, y + 4.5 * scale, z, 3.6 * scale, "#9c6644", { depthBias: 2.3 });
+      }
+
+      // =========================================================================
+      // 4. Scene Builders for All 7 Views
+      // =========================================================================
+
+      // --- 4.1 Overview (全池总览 — Exact 3-Tier 180×180cm Layout from CK1.png) ---
+      function buildOverview(proj) {
+        // Platform slab (丰蔚园3楼平台 180×180 cm)
+        pushBox(proj, 0, -6, 0, 178, 6, 172, "#c6d4d6");
+
+        // --- Bottom Tier (Layer 1) ---
+        // Front-left: Ecological Wetland Purification Pool (生态净水池 120×60)
+        pushBox(proj, -42, 0, 38, 76, 18, 72, "#dce8ea", { alpha: 0.42, openTop: true });
+        pushBox(proj, -42, 1, 38, 72, 4, 68, "#6f5d54"); // volcanic rock
+        pushBox(proj, -42, 5, 38, 72, 3, 68, "#b7b5a8"); // limestone
+        pushBox(proj, -42, 8, 38, 72, 3, 68, "#4c5b4a"); // aquasoil + bacteria
+        pushBox(proj, -42, 11, 38, 72, 5, 68, "#43cfaa", { alpha: 0.45 }); // purified water
+        for (let i = 0; i < 4; i++) {
+          drawPlant(proj, -60 + i * 12, 11, 22 + (i % 2) * 28, 17, "#2ba669", i);
+          drawPlant(proj, -56 + i * 11, 11, 52 - (i % 2) * 18, 15, "#238f5a", i + 2);
+        }
+
+        // Front-right: Bottom Flower Planting Bed (底层种植区 120×60)
+        pushBox(proj, 40, 0, 42, 78, 16, 66, "#cbd8da", { alpha: 0.48, openTop: true });
+        pushBox(proj, 40, 1, 42, 74, 4, 62, "#8f8b82"); // gravel & ceramsite
+        pushBox(proj, 40, 5, 42, 74, 9, 62, "#5c4033"); // nutrient soil
+        const flowerColors = ["#f05478", "#ff6b8b", "#8b74e8", "#e84855", "#f26b8a", "#7f9cf5"];
+        for (let i = 0; i < 6; i++) {
+          const fx = 14 + (i % 3) * 24;
+          const fz = 26 + Math.floor(i / 3) * 28;
+          drawFlower(proj, fx, 14, fz, flowerColors[i], 1.05);
+        }
+        // Weekend Drip Bottle on corner of flower bed
+        pushBox(proj, 72, 22, 18, 7, 13, 7, "#80d4ff", { alpha: 0.72 });
+        pushLine(proj, [72, 22, 18], [72, 14, 18], "#1a9af8", 2.2, 0.9, 2);
+
+        // --- Middle Tier (Layer 2) ---
+        // Mid-left: Sedimentation & Pump Tank (沉淀蓄水池)
+        pushBox(proj, -42, 18, -22, 54, 34, 46, "#d7e6e8", { alpha: 0.42, openTop: true });
+        pushBox(proj, -42, 19, -22, 50, 4, 42, "#8c6d58"); // settled sediment
+        pushBox(proj, -42, 23, -22, 50, 22, 42, "#59b5c9", { alpha: 0.42 }); // water
+        pushBox(proj, -28, 22, -16, 12, 10, 12, "#2a4752"); // submersible pump
+
+        // Mid-center: Snail Box (蜗牛盒 - 虫)
+        pushBox(proj, 5, 16, -8, 28, 22, 28, "#dbe7e8", { alpha: 0.45, openTop: true });
+        pushBox(proj, 5, 17, -8, 25, 6, 25, "#6b4f3b"); // moist soil
+        drawSnail(proj, 5, 23, -8, 1.05);
+
+        // Mid-right: Quail Enclosure (芦丁鸡饲养箱 - 鸟)
+        pushBox(proj, 48, 16, -18, 48, 34, 42, "#f3e3b8"); // warm wooden/acrylic box
+        pushBox(proj, 48, 16, -18, 44, 6, 38, "#d4b483"); // pull-out manure drawer
+        pushBox(proj, 48, 50, -18, 36, 1.5, 28, "#3e5863"); // top ventilation mesh
+        drawQuail(proj, 46, 22, -14, 1.05);
+
+        // Side-back right: Constant-temp Incubator (恒温孵化器)
+        pushBox(proj, 52, 50, -48, 32, 20, 24, "#ffffff");
+        pushBox(proj, 52, 51, -48, 28, 3, 20, "#f4a719"); // heating pad
+        pushSphere(proj, 46, 56, -48, 2.8, "#f7ede2", { depthBias: 2 });
+        pushSphere(proj, 53, 56, -48, 2.8, "#f7ede2", { depthBias: 2 });
+        pushSphere(proj, 59, 56, -48, 2.8, "#f7ede2", { depthBias: 2 });
+        pushBox(proj, 52, 70, -48, 8, 5, 8, "#263b44"); // camera
+
+        // --- Top Tier (Layer 3) ---
+        // Top-back: Fish Tank (顶层鱼缸 - 鱼)
+        pushBox(proj, -12, 52, -46, 74, 28, 34, "#d6eef2", { alpha: 0.42, openTop: true });
+        pushBox(proj, -12, 54, -46, 70, 22, 30, "#4ec5e6", { alpha: 0.36 });
+        drawPlant(proj, -34, 54, -46, 16, "#289c5a", 1);
+        drawPlant(proj, -24, 54, -42, 13, "#34b36a", 2);
+        drawFish(proj, -8 + Math.sin(simTime * 1.4) * 14, 66, -46 + Math.cos(simTime * 1.1) * 5, 0, "#ff7b3a", 1.05);
+        drawFish(proj, 8 + Math.cos(simTime * 1.1) * 12, 62, -42 + Math.sin(simTime * 1.5) * 4, Math.PI, "#ff9f43", 0.9);
+        drawFish(proj, 0 + Math.sin(simTime * 1.8) * 10, 70, -50, 0, "#ff5e57", 0.85);
+
+        // --- Animated 3D Circulation Pipes ---
+        // 1. Dirty water: Fish Tank -> Sedimentation Tank
+        pushPipe(
+          proj,
+          [[-32, 56, -32], [-32, 56, -22], [-44, 46, -22]],
+          COLORS.dirtyWater,
+          "dirty"
+        );
+        // 2. Settled water: Sedimentation Tank -> Wetland Pool
+        pushPipe(
+          proj,
+          [[-50, 34, 0], [-50, 22, 14], [-50, 15, 36]],
+          COLORS.wetlandFlow,
+          "wetland"
+        );
+        // 3. Clean water: Wetland Pool -> Pump -> Fish Tank
+        pushPipe(
+          proj,
+          [[-30, 14, 62], [-76, 14, 62], [-76, 30, -22], [-30, 30, -22], [-30, 76, -46], [-18, 74, -46]],
+          COLORS.cleanWater,
+          "clean"
+        );
+        // 4. Organic fertilizer: Quail + Snail -> Flower Bed
+        pushPipe(
+          proj,
+          [[48, 19, 3], [48, 16, 22], [44, 15, 34]],
+          COLORS.fertilizer,
+          "fert"
+        );
+        pushPipe(
+          proj,
+          [[8, 20, 6], [16, 16, 24], [26, 15, 34]],
+          COLORS.fertilizer,
+          "fert",
+          { width: 3.4 }
+        );
+        // 5. Weekend Drip Irrigation
+        pushPipe(
+          proj,
+          [[72, 26, 18], [72, 18, 22], [72, 17, 50], [54, 17, 50]],
+          COLORS.dripWater,
+          "drip",
+          { width: 3.6, spacing: 14 }
+        );
+        // 6. Incubator Thermostat Power
+        pushPipe(
+          proj,
+          [[84, 2, -16], [84, 2, -48], [84, 56, -48], [68, 56, -48]],
+          COLORS.heatPower,
+          "power",
+          { width: 3.6, spacing: 18 }
+        );
+
+        // Labels
+        addLabel(proj, "fish", "顶层鱼缸（鱼）", -12, 84, -46);
+        addLabel(proj, "settle", "沉淀蓄水池", -44, 56, -22);
+        addLabel(proj, "wetland", "生态净水池（湿地）", -44, 28, 44);
+        addLabel(proj, "snail", "蜗牛盒（虫）", 5, 42, -8);
+        addLabel(proj, "quail", "芦丁鸡箱（鸟）", 48, 54, -14);
+        addLabel(proj, "garden", "底层种植区（花）", 42, 28, 46);
+        addLabel(proj, "incubator", "恒温孵化器", 52, 76, -48);
+      }
+
+      // --- 4.2 Top Fish Tank (顶层鱼缸) ---
+      function buildFish(proj) {
+        pushBox(proj, 0, -5, 0, 136, 5, 86, "#cad7d9");
+        // Glass tank walls
+        pushBox(proj, 0, 0, 0, 118, 56, 64, "#d3edf2", { alpha: 0.36, openTop: true });
+        // Bottom sand & pebbles
+        pushBox(proj, 0, 1, 0, 114, 6, 60, "#c8bc9e");
+        pushBox(proj, -26, 7, -6, 16, 10, 14, "#7c8d94");
+        pushBox(proj, 24, 7, 10, 14, 8, 12, "#8a999e");
+        // Water body
+        pushBox(proj, 0, 7, 0, 114, 42, 60, "#49c3e5", { alpha: 0.34 });
+
+        // Swaying aquatic plants
+        drawPlant(proj, -40, 7, -14, 30, "#239959", 0.5);
+        drawPlant(proj, -30, 7, 10, 26, "#2eb36b", 1.8);
+        drawPlant(proj, 36, 7, -12, 28, "#239959", 3.1);
+
+        // Swimming fish
+        drawFish(proj, Math.sin(simTime * 1.4) * 28, 32, -8 + Math.cos(simTime) * 8, 0, "#ff7b3a", 1.6);
+        drawFish(proj, -10 + Math.cos(simTime * 1.1) * 24, 24, 12 + Math.sin(simTime * 1.3) * 6, Math.PI, "#ff9f43", 1.45);
+        drawFish(proj, 14 + Math.sin(simTime * 1.7) * 20, 38, 4, 0, "#ff5e57", 1.35);
+
+        // Clean water return inlet
+        pushPipe(
+          proj,
+          [[-76, 12, -16], [-76, 64, -16], [-52, 64, -16], [-52, 48, -16]],
+          COLORS.cleanWater,
+          "clean"
+        );
+        // Oxygenation bubbles
+        pushPipe(
+          proj,
+          [[-52, 46, -16], [-48, 32, -14], [-42, 46, -12]],
+          COLORS.bubbles,
+          "bubbles",
+          { width: 2.8, spacing: 12, beadRadius: 3.2 }
+        );
+        // Dirty water overflow drain
+        pushPipe(
+          proj,
+          [[46, 10, 14], [68, 10, 14], [68, -12, 14]],
+          COLORS.dirtyWater,
+          "dirty"
+        );
+
+        addLabel(proj, "inlet", "清水回流口", -56, 68, -16);
+        addLabel(proj, "fishes", "小鱼与日常喂食", 0, 44, 0);
+        addLabel(proj, "plants", "水草与造景石", -36, 36, 14);
+        addLabel(proj, "drain", "底部溢流排水管", 64, 16, 14);
+        addLabel(proj, "glass", "三面透明观察壁", 38, 52, 32);
+      }
+
+      // --- 4.3 Sedimentation & Pump Tank (沉淀蓄水池) ---
+      function buildSettle(proj) {
+        pushBox(proj, 0, -5, 0, 134, 5, 92, "#cad7d9");
+        // Main chamber
+        pushBox(proj, 0, 0, 0, 112, 58, 66, "#d4e6e8", { alpha: 0.36, openTop: true });
+        // Internal baffle separating settling zone & pump zone
+        pushBox(proj, 10, 10, 0, 4, 44, 62, "#8fa8ae", { alpha: 0.78 });
+        // Settled sludge at left bottom
+        pushBox(proj, -22, 1, 0, 60, 8, 62, "#87654f");
+        // Left murky water & right clearer water
+        pushBox(proj, -22, 9, 0, 60, 38, 62, "#7da39e", { alpha: 0.42 });
+        pushBox(proj, 34, 1, 0, 42, 44, 62, "#4ec5e6", { alpha: 0.38 });
+        // Submersible pump
+        pushBox(proj, 36, 4, 0, 20, 16, 20, "#233d47");
+        pushBox(proj, 36, 20, 0, 8, 8, 8, "#3e626f");
+
+        // Pipes
+        pushPipe(
+          proj,
+          [[-76, 62, 0], [-46, 62, 0], [-46, 38, 0], [-20, 16, 0]],
+          COLORS.dirtyWater,
+          "dirty"
+        );
+        pushPipe(
+          proj,
+          [[-12, 34, 24], [-12, 34, 48], [-12, 12, 56]],
+          COLORS.wetlandFlow,
+          "wetland"
+        );
+        pushPipe(
+          proj,
+          [[36, 24, 0], [36, 68, 0], [72, 68, 0]],
+          COLORS.cleanWater,
+          "clean"
+        );
+
+        addLabel(proj, "inpipe", "鱼缸进水管", -54, 66, 0);
+        addLabel(proj, "baffle", "折流沉淀隔板", 10, 58, 0);
+        addLabel(proj, "sludge", "底部沉渣区", -26, 12, 22);
+        addLabel(proj, "outwet", "湿地导流管", -12, 38, 46);
+        addLabel(proj, "pump", "循环泵水器", 40, 26, 14);
+      }
+
+      // --- 4.4 Wetland Purification Pool (湿地净水池) ---
+      function buildWetland(proj) {
+        pushBox(proj, 0, -5, 0, 148, 5, 90, "#cad7d9");
+        // Cutaway wetland trough (120×60)
+        pushBox(proj, 0, 0, 0, 128, 44, 68, "#d4e7e6", { alpha: 0.35, openTop: true });
+        // 3 distinct filtration layers
+        pushBox(proj, 0, 1, 0, 124, 11, 64, "#6e5a50"); // volcanic rock
+        pushBox(proj, 0, 12, 0, 124, 9, 64, "#c2bfb2"); // limestone
+        pushBox(proj, 0, 21, 0, 124, 9, 64, "#4b5e49"); // aquasoil + activated sludge
+        // Water surface
+        pushBox(proj, 0, 30, 0, 124, 9, 64, "#3cc7a4", { alpha: 0.42 });
+
+        // Lush umbrella grass (风车草)
+        for (let i = 0; i < 6; i++) {
+          const px = -46 + i * 18;
+          drawPlant(proj, px, 28, -14, 24 + (i % 2) * 5, "#249c60", i);
+          drawPlant(proj, px + 6, 28, 14, 22 + ((i + 1) % 2) * 5, "#2db872", i + 2);
+        }
+
+        // Flow transitions: dirty inlet -> biological purification -> clean outlet
+        pushPipe(
+          proj,
+          [[-80, 44, 0], [-60, 44, 0], [-56, 24, 0]],
+          COLORS.dirtyWater,
+          "dirty"
+        );
+        pushPipe(
+          proj,
+          [[-54, 22, 0], [-18, 16, 0], [18, 22, 0], [52, 26, 0]],
+          COLORS.wetlandFlow,
+          "wetland"
+        );
+        pushPipe(
+          proj,
+          [[54, 26, 0], [78, 26, 0], [78, 48, 0]],
+          COLORS.cleanWater,
+          "clean"
+        );
+
+        addLabel(proj, "volcanic", "火山石滤层", -42, 7, 34);
+        addLabel(proj, "limestone", "石灰石滤层", 0, 17, 34);
+        addLabel(proj, "aquasoil", "水草泥与活性污泥菌", 38, 26, 34);
+        addLabel(proj, "umbrella", "风车草与水生植物", -6, 56, 0);
+        addLabel(proj, "cleanout", "净水出水口", 76, 48, 0);
+      }
+
+      // --- 4.5 Quail & Snail Enclosure (芦丁鸡与蜗牛) ---
+      function buildAnimals(proj) {
+        pushBox(proj, 0, -5, 0, 146, 5, 92, "#cad7d9");
+
+        // Left: Snail humid soil box (蜗牛“小蜗”)
+        pushBox(proj, -42, 0, 4, 42, 34, 48, "#d7e6e8", { alpha: 0.42, openTop: true });
+        pushBox(proj, -42, 1, 4, 38, 10, 44, "#6b4f3b");
+        drawSnail(proj, -42, 11, 4, 1.55);
+        pushSphere(proj, -32, 13, 14, 3.6, "#58b368", { depthBias: 1.5 }); // veggie leaf
+
+        // Right: Quail enclosure (芦丁鸡“火龙果”)
+        pushBox(proj, 24, 0, 0, 74, 52, 62, "#f3e2b6");
+        // Pull-out manure drawer with walnut sand
+        pushBox(proj, 24, 2, 16, 66, 9, 44, "#d4b483");
+        // Ventilation mesh on top
+        pushBox(proj, 24, 52, 0, 58, 2, 46, "#3b5560");
+        // Food & water bowls
+        pushBox(proj, 46, 11, -14, 12, 5, 12, "#e87933");
+        pushBox(proj, 46, 11, 4, 12, 5, 12, "#16c5ef");
+        // Quail "火龙果"
+        drawQuail(proj, 14, 11, 0, 1.55);
+
+        // Small tool storage box on side
+        pushBox(proj, -44, 0, -32, 28, 16, 18, "#4c7b87");
+
+        // Fertilizer route down to planting bed
+        pushPipe(
+          proj,
+          [[24, 7, 38], [24, 7, 54], [24, -10, 54]],
+          COLORS.fertilizer,
+          "fert"
+        );
+        pushPipe(
+          proj,
+          [[-42, 8, 28], [-22, 8, 48], [20, 7, 54]],
+          COLORS.fertilizer,
+          "fert",
+          { width: 3.4 }
+        );
+
+        addLabel(proj, "quailbox", "芦丁鸡“火龙果”饲养箱", 24, 36, -24);
+        addLabel(proj, "mesh", "顶部透气防逃逸网", 24, 58, 0);
+        addLabel(proj, "drawer", "核桃沙垫料与集粪屉", 24, 12, 40);
+        addLabel(proj, "snailbox", "蜗牛“小蜗”湿润泥土盒", -38, 42, 16);
+        addLabel(proj, "toolbox", "照料工具角", -58, 22, -38);
+      }
+
+      // --- 4.6 Bottom Flower Planting & Drip Irrigation (底层种植区) ---
+      function buildGarden(proj) {
+        pushBox(proj, 0, -5, 0, 148, 5, 94, "#cad7d9");
+        // Planting trough (120×60)
+        pushBox(proj, 0, 0, 4, 126, 36, 68, "#d4e3e5", { alpha: 0.4, openTop: true });
+        // Bottom gravel & ceramsite drainage layer
+        pushBox(proj, 0, 1, 4, 122, 10, 64, "#8e8a80");
+        // Nutrient soil layer
+        pushBox(proj, 0, 11, 4, 122, 19, 64, "#5c4033");
+
+        // Blooming flowers: balsam (凤仙花), hydrangea (绣球花), scarlet sage (一串红)
+        const palette = ["#f05478", "#ff6b8b", "#8b74e8", "#6c8cf5", "#e84855", "#f26b8a", "#e63946", "#9d7ce8"];
+        for (let i = 0; i < 8; i++) {
+          const fx = -44 + (i % 4) * 29;
+          const fz = -12 + Math.floor(i / 4) * 30;
+          drawFlower(proj, fx, 30, fz, palette[i], 1.45);
+        }
+
+        // Weekend mineral water bottle dripper
+        pushBox(proj, 52, 42, -24, 13, 24, 13, "#87d6ff", { alpha: 0.72 });
+        pushBox(proj, 52, 36, -24, 6, 6, 6, "#2c7da0");
+
+        // Routes
+        pushPipe(
+          proj,
+          [[0, 56, -42], [0, 34, -22], [0, 30, 0]],
+          COLORS.fertilizer,
+          "fert"
+        );
+        pushPipe(
+          proj,
+          [[52, 38, -24], [52, 28, -24], [24, 28, -10], [24, 28, 16]],
+          COLORS.dripWater,
+          "drip",
+          { spacing: 15 }
+        );
+        pushPipe(
+          proj,
+          [[-78, 22, 4], [-58, 22, 4], [-34, 22, 4]],
+          COLORS.wetlandFlow,
+          "wetland"
+        );
+
+        addLabel(proj, "drainage", "碎石与陶粒透气层", -36, 6, 38);
+        addLabel(proj, "soil", "营养土与有机肥层", 28, 20, 38);
+        addLabel(proj, "flowers", "凤仙花·绣球花·一串红", -12, 52, 10);
+        addLabel(proj, "dripper", "矿泉水瓶滴灌装置", 52, 70, -24);
+        addLabel(proj, "overflow", "湿地水补给接口", -72, 28, 4);
+      }
+
+      // --- 4.7 Constant-Temp Incubator (恒温孵化观察) ---
+      function buildIncubator(proj) {
+        pushBox(proj, 0, -5, 0, 132, 5, 92, "#cad7d9");
+
+        // Insulated incubator chamber
+        pushBox(proj, 0, 0, 0, 96, 56, 66, "#eef6f7", { alpha: 0.42, openTop: true });
+        // Heating pad at bottom
+        pushBox(proj, 0, 1, 0, 88, 6, 58, "#f4a719");
+        // Humidity water tray (60% RH)
+        pushBox(proj, -26, 7, 16, 28, 7, 20, "#3db9f5", { alpha: 0.72 });
+        // Egg tray grid
+        pushBox(proj, 8, 12, -4, 58, 4, 42, "#d8dee0");
+
+        // Rutin quail eggs (with gentle warm shimmer)
+        const eggPos = [
+          [-10, 18, -14], [6, 18, -14], [22, 18, -14],
+          [-10, 18, 4], [6, 18, 4], [22, 18, 4]
+        ];
+        for (const [ex, ey, ez] of eggPos) {
+          pushSphere(proj, ex, ey, ez, 5.2, "#f8efe4", { depthBias: 2 });
+          pushSphere(proj, ex + 1.5, ey + 1.5, ez + 1.2, 1.4, "#c9b39c", { depthBias: 2.3 });
+        }
+
+        // Digital thermostat controller on left wall
+        pushBox(proj, -56, 26, -12, 14, 22, 22, "#1c333c");
+        pushBox(proj, -63, 33, -12, 2, 10, 16, "#43cfaa");
+
+        // Observation camera on top bridge
+        pushBox(proj, 8, 56, -4, 46, 3, 10, "#4b6873");
+        pushBox(proj, 8, 59, -4, 16, 12, 14, "#1e323b");
+        pushSphere(proj, 8, 60, 4, 3.6, "#43cfaa", { depthBias: 2.5 });
+
+        // Routes: power/heat, humidity vapor, live video feed
+        pushPipe(
+          proj,
+          [[-76, 36, -12], [-56, 36, -12], [-56, 5, -12], [-30, 5, -12]],
+          COLORS.heatPower,
+          "power"
+        );
+        pushPipe(
+          proj,
+          [[-26, 14, 16], [-26, 34, 16], [6, 34, 0]],
+          COLORS.dripWater,
+          "drip",
+          { width: 3.0, spacing: 14 }
+        );
+        pushPipe(
+          proj,
+          [[8, 65, -4], [48, 65, -4], [68, 72, -4]],
+          COLORS.videoSignal,
+          "video",
+          { width: 3.2, spacing: 14 }
+        );
+
+        addLabel(proj, "heater", "底部加热垫", 18, 6, 32);
+        addLabel(proj, "thermostat", "数字温控器（37.5℃）", -58, 52, -12);
+        addLabel(proj, "humidity", "加湿水槽（60% RH）", -28, 22, 28);
+        addLabel(proj, "eggs", "芦丁鸡蛋孵化托盘", 8, 28, 12);
+        addLabel(proj, "camera", "顶部观察摄像头", 14, 74, -4);
+      }
+
+      const BUILDERS = {
+        overview: buildOverview,
+        fish: buildFish,
+        settle: buildSettle,
+        wetland: buildWetland,
+        animals: buildAnimals,
+        garden: buildGarden,
+        incubator: buildIncubator
+      };
+
+      // =========================================================================
+      // 5. Render Loop & Floating 3D Callout Labels
+      // =========================================================================
+      function renderFrame(now) {
+        const dt = Math.min(0.05, (now - lastFrame) / 1000);
+        lastFrame = now;
+        if (playing) {
+          simTime += dt;
+        }
+
+        // Smooth camera interpolation
+        const ease = 1 - Math.exp(-9 * dt);
+        cam.yaw += (cam.goalYaw - cam.yaw) * ease;
+        cam.pitch += (cam.goalPitch - cam.pitch) * ease;
+        cam.zoom += (cam.goalZoom - cam.zoom) * ease;
+        for (let i = 0; i < 3; i++) {
+          cam.target[i] += (cam.goalTarget[i] - cam.target[i]) * ease;
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        drawList = [];
+        pendingLabels = [];
+
+        const proj = makeProjector(w, h);
+        const sys = SYSTEMS[currentSystemIdx];
+        BUILDERS[sys.id](proj);
+
+        // Sort back-to-front
+        drawList.sort((a, b) => a.z - b.z);
+
+        for (const item of drawList) {
+          if (item.type === "poly") {
+            ctx.beginPath();
+            ctx.moveTo(item.pts[0].x, item.pts[0].y);
+            for (let i = 1; i < item.pts.length; i++) {
+              ctx.lineTo(item.pts[i].x, item.pts[i].y);
+            }
+            ctx.closePath();
+            ctx.fillStyle = item.fill;
+            ctx.fill();
+            if (item.stroke) {
+              ctx.strokeStyle = item.stroke;
+              ctx.lineWidth = item.lineWidth;
+              ctx.lineJoin = "round";
+              ctx.stroke();
+            }
+          } else if (item.type === "line") {
+            ctx.save();
+            ctx.globalAlpha = item.alpha;
+            ctx.beginPath();
+            ctx.moveTo(item.a.x, item.a.y);
+            ctx.lineTo(item.b.x, item.b.y);
+            ctx.strokeStyle = item.color;
+            ctx.lineWidth = item.width;
+            ctx.lineCap = "round";
+            ctx.stroke();
+            ctx.restore();
+          } else if (item.type === "bead") {
+            ctx.save();
+            ctx.globalAlpha = item.alpha;
+            ctx.beginPath();
+            ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(item.x, item.y, item.r * 0.68, 0, Math.PI * 2);
+            ctx.fillStyle = item.color;
+            ctx.fill();
+            ctx.restore();
+          } else if (item.type === "sphere") {
+            ctx.save();
+            ctx.globalAlpha = item.alpha;
+            ctx.beginPath();
+            ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2);
+            ctx.fillStyle = item.color;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(item.x - item.r * 0.28, item.y - item.r * 0.28, item.r * 0.34, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,255,255,0.35)";
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Render floating 3D callout labels
+        labelHitBoxes = [];
+        if (showLabels) {
+          ctx.font = '600 13px system-ui, "Microsoft YaHei", sans-serif';
+          ctx.textBaseline = "middle";
+          ctx.textAlign = "center";
+
+          // Sort labels back-to-front so frontmost wins
+          pendingLabels.sort((a, b) => a.z - b.z);
+
+          for (const lb of pendingLabels) {
+            const isSelected = lb.id === selectedPartId;
+            const isHovered = lb.id === hoveredLabelId;
+            const padX = 10;
+            const boxH = 26;
+            const textW = ctx.measureText(lb.text).width;
+            const boxW = textW + padX * 2;
+            const bx = Math.max(8, Math.min(w - boxW - 8, lb.x - boxW / 2));
+            const by = Math.max(44, Math.min(h - boxH - 8, lb.y - boxH - 12));
+
+            // Leader pin line + anchor dot
+            ctx.beginPath();
+            ctx.moveTo(lb.x, lb.y);
+            ctx.lineTo(bx + boxW / 2, by + boxH);
+            ctx.strokeStyle = isSelected ? "#126452" : "rgba(19, 43, 52, 0.45)";
+            ctx.lineWidth = isSelected ? 1.8 : 1.2;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(lb.x, lb.y, 3.3, 0, Math.PI * 2);
+            ctx.fillStyle = isSelected ? "#126452" : "#24816e";
+            ctx.fill();
+
+            // Pill background
+            roundRect(ctx, bx, by, boxW, boxH, 8);
+            ctx.fillStyle = isSelected ? "#126452" : "rgba(255, 255, 255, 0.94)";
+            ctx.fill();
+            ctx.strokeStyle = isSelected || isHovered ? "#126452" : "#b8cccf";
+            ctx.lineWidth = isSelected ? 1.6 : 1;
+            ctx.stroke();
+
+            ctx.fillStyle = isSelected ? "#ffffff" : "#132b34";
+            ctx.fillText(lb.text, bx + boxW / 2, by + boxH / 2 + 0.5);
+
+            labelHitBoxes.push({ id: lb.id, x: bx, y: by, w: boxW, h: boxH });
+          }
+        }
+
+        ctx.restore();
+        requestAnimationFrame(renderFrame);
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      // =========================================================================
+      // 6. UI Binding (Tabs, Sidebar, Legend, Controls, Pointer & Keyboard)
+      // =========================================================================
+      const tabsEl = document.getElementById("tabs");
+      const legendEl = document.getElementById("legend");
+      const pageEl = document.getElementById("page");
+      const titleEl = document.getElementById("title");
+      const introEl = document.getElementById("intro");
+      const stepsEl = document.getElementById("steps");
+      const detailEl = document.getElementById("detail");
+      const questionEl = document.getElementById("question");
+
+      function renderTabs() {
+        tabsEl.innerHTML = "";
+        SYSTEMS.forEach((sys, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = sys.name;
+          btn.setAttribute("aria-current", idx === currentSystemIdx ? "true" : "false");
+          btn.addEventListener("click", () => switchSystem(idx));
+          tabsEl.appendChild(btn);
+        });
+      }
+
+      function renderLegend(sys) {
+        legendEl.innerHTML = "";
+        sys.routes.forEach((r) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("aria-pressed", activeRouteKey === r.key ? "true" : "false");
+          btn.innerHTML = `<span class="dot" style="background:${r.color}"></span><span>${r.label}</span>`;
+          btn.addEventListener("click", () => {
+            activeRouteKey = activeRouteKey === r.key ? null : r.key;
+            renderLegend(sys);
+          });
+          legendEl.appendChild(btn);
+        });
+      }
+
+      function selectPart(partId) {
+        const sys = SYSTEMS[currentSystemIdx];
+        selectedPartId = partId;
+        const buttons = stepsEl.querySelectorAll("button");
+        buttons.forEach((b) => {
+          b.setAttribute("aria-pressed", b.dataset.partId === partId ? "true" : "false");
+        });
+        const part = sys.parts.find((p) => p.id === partId);
+        detailEl.textContent = part
+          ? part.detail
+          : "点击上面的部件名称，或直接点模型上的标注查看原理。点击下方图例可单独追踪一条生态循环路线。";
+      }
+
+      function renderSidebar(sys) {
+        pageEl.textContent = sys.page;
+        titleEl.textContent = sys.title;
+        introEl.textContent = sys.intro;
+        questionEl.textContent = sys.question;
+
+        stepsEl.innerHTML = "";
+        sys.parts.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.partId = p.id;
+          btn.textContent = p.name;
+          btn.setAttribute("aria-pressed", "false");
+          btn.addEventListener("click", () => {
+            selectPart(selectedPartId === p.id ? null : p.id);
+          });
+          stepsEl.appendChild(btn);
+        });
+
+        selectPart(null);
+      }
+
+      function switchSystem(idx) {
+        currentSystemIdx = idx;
+        activeRouteKey = null;
+        selectedPartId = null;
+        const sys = SYSTEMS[idx];
+        cam.goalYaw = sys.camera.yaw;
+        cam.goalPitch = sys.camera.pitch;
+        cam.goalZoom = sys.camera.zoom;
+        cam.goalTarget = [...sys.camera.target];
+        renderTabs();
+        renderLegend(sys);
+        renderSidebar(sys);
+      }
+
+      // Toolbar controls
+      const playBtn = document.getElementById("play");
+      playBtn.addEventListener("click", () => {
+        playing = !playing;
+        playBtn.textContent = playing ? "暂停动画" : "播放动画";
+        playBtn.setAttribute("aria-pressed", playing ? "false" : "true");
+      });
+
+      document.getElementById("minus").addEventListener("click", () => {
+        cam.goalZoom = Math.max(0.55, cam.goalZoom / 1.18);
+      });
+
+      document.getElementById("plus").addEventListener("click", () => {
+        cam.goalZoom = Math.min(2.2, cam.goalZoom * 1.18);
+      });
+
+      document.getElementById("reset").addEventListener("click", () => {
+        const c = SYSTEMS[currentSystemIdx].camera;
+        cam.goalYaw = c.yaw;
+        cam.goalPitch = c.pitch;
+        cam.goalZoom = c.zoom;
+        cam.goalTarget = [...c.target];
+      });
+
+      document.getElementById("top").addEventListener("click", () => {
+        cam.goalPitch = 1.44;
+      });
+
+      const labelsBtn = document.getElementById("labels");
+      labelsBtn.addEventListener("click", () => {
+        showLabels = !showLabels;
+        labelsBtn.setAttribute("aria-pressed", showLabels ? "true" : "false");
+      });
+
+      document.getElementById("speed").addEventListener("change", (e) => {
+        speed = parseFloat(e.target.value) || 1;
+      });
+
+      const fullBtn = document.getElementById("full");
+      const viewerCard = document.getElementById("viewerCard");
+      fullBtn.addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          viewerCard.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+
+      // Pointer drag, pinch zoom & label click
+      let dragging = false;
+      let dragMoved = false;
+      let lastX = 0;
+      let lastY = 0;
+      const pointers = new Map();
+      let lastPinchDist = null;
+
+      function hitTestLabel(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        for (let i = labelHitBoxes.length - 1; i >= 0; i--) {
+          const b = labelHitBoxes[i];
+          if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+            return b.id;
+          }
+        }
+        return null;
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          dragging = true;
+          dragMoved = false;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        } else if (pointers.size === 2) {
+          dragging = false;
+          const pts = [...pointers.values()];
+          lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (pointers.has(e.pointerId)) {
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (pointers.size === 2) {
+          const pts = [...pointers.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (lastPinchDist && dist > 0) {
+            cam.goalZoom = Math.max(0.55, Math.min(2.2, cam.goalZoom * (dist / lastPinchDist)));
+          }
+          lastPinchDist = dist;
+          return;
+        }
+        if (dragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          if (Math.abs(dx) + Math.abs(dy) > 2) dragMoved = true;
+          cam.goalYaw += dx * 0.009;
+          cam.goalPitch = Math.max(0.12, Math.min(1.48, cam.goalPitch + dy * 0.008));
+          lastX = e.clientX;
+          lastY = e.clientY;
+        } else {
+          const hit = hitTestLabel(e.clientX, e.clientY);
+          hoveredLabelId = hit;
+          canvas.style.cursor = hit ? "pointer" : "grab";
+        }
+      });
+
+      function endPointer(e) {
+        if (dragging && !dragMoved) {
+          const hit = hitTestLabel(e.clientX, e.clientY);
+          if (hit) {
+            selectPart(selectedPartId === hit ? null : hit);
+          }
+        }
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) lastPinchDist = null;
+        if (pointers.size === 0) dragging = false;
+      }
+
+      canvas.addEventListener("pointerup", endPointer);
+      canvas.addEventListener("pointercancel", endPointer);
+
+      canvas.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+          cam.goalZoom = Math.max(0.55, Math.min(2.2, cam.goalZoom * factor));
+        },
+        { passive: false }
+      );
+
+      // Keyboard navigation when canvas is focused
+      canvas.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") cam.goalYaw -= 0.14;
+        else if (e.key === "ArrowRight") cam.goalYaw += 0.14;
+        else if (e.key === "ArrowUp") cam.goalPitch = Math.min(1.48, cam.goalPitch + 0.1);
+        else if (e.key === "ArrowDown") cam.goalPitch = Math.max(0.12, cam.goalPitch - 0.1);
+        else if (e.key === "+" || e.key === "=") cam.goalZoom = Math.min(2.2, cam.goalZoom * 1.12);
+        else if (e.key === "-" || e.key === "_") cam.goalZoom = Math.max(0.55, cam.goalZoom / 1.12);
+        else return;
+        e.preventDefault();
+      });
+
+      // Initialize
+      switchSystem(0);
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+</body>
+</html>
